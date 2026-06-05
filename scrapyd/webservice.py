@@ -62,8 +62,14 @@ def param(
 class SpiderList:
     cache: ClassVar = defaultdict(dict)
 
-    def get(self, project, version, *, runner):
-        """Return the ``scrapy list`` output for the project and version, using a cache if possible."""
+    def get(self, project, version, *, runner, cache=True):
+        """Return the ``scrapy list`` output for the project and version, using a cache if possible.
+
+        Set ``cache=False`` to always re-run ``scrapy list``. This is necessary when serving live project code
+        (rather than immutable eggs), so that spiders added after Scrapyd started are discovered without a restart.
+        """
+        if not cache:
+            return self.set(project, version, runner=runner)
         try:
             return self.cache[project][version]
         except KeyError:
@@ -203,7 +209,7 @@ class Schedule(WsResource):
         if version and self.root.eggstorage.get(project, version) == (None, None):
             raise error.Error(code=http.OK, message=b"version '%b' not found" % version.encode())
 
-        spiders = spider_list.get(project, version, runner=self.root.runner)
+        spiders = spider_list.get(project, version, runner=self.root.runner, cache=self.root.cache_spider_list)
         if spider not in spiders:
             raise error.Error(code=http.OK, message=b"spider '%b' not found" % spider.encode())
 
@@ -311,7 +317,7 @@ class ListSpiders(WsResource):
         if version and self.root.eggstorage.get(project, version) == (None, None):
             raise error.Error(code=http.OK, message=b"version '%b' not found" % version.encode())
 
-        return {"spiders": spider_list.get(project, version, runner=self.root.runner)}
+        return {"spiders": spider_list.get(project, version, runner=self.root.runner, cache=self.root.cache_spider_list)}
 
 
 class Status(WsResource):

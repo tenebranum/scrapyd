@@ -352,6 +352,22 @@ Options
 Also used by
   :ref:`listspiders.json` webservice, to run Scrapy's `list <https://docs.scrapy.org/en/latest/topics/commands.html#list>`__ command
 
+.. _spider_list_cache:
+
+spider_list_cache
+~~~~~~~~~~~~~~~~~~
+
+.. versionadded:: 1.6.0
+
+Whether to cache the list of spiders per project and version, instead of running Scrapy's `list <https://docs.scrapy.org/en/latest/topics/commands.html#list>`__ command on each :ref:`schedule.json` and :ref:`listspiders.json` request.
+
+Leave this off (the default) when serving live project code (for example, by running Scrapyd from within a Scrapy project, so that the project is read from its ``scrapy.cfg`` ``[settings]`` section rather than from a deployed egg). With caching off, spiders added after Scrapyd started are discovered without restarting Scrapyd.
+
+Turn this on when deploying immutable eggs, where a project's spiders never change for a given version, to avoid the cost of re-running the ``list`` command on every request.
+
+Default
+  ``off``
+
 Web UI and API options
 ----------------------
 

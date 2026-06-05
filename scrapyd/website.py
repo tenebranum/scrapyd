@@ -137,6 +137,10 @@ class Root(resource.Resource):
         self.items_dir = config.get("items_dir", "")
         self.debug = config.getboolean("debug", False)
         self.runner = config.get("runner", "scrapyd.runner")
+        # Cache the ``scrapy list`` output per project/version. Off by default, so that newly-added spiders in live
+        # project code are discovered without restarting Scrapyd. Enable for immutable egg deploys to avoid re-running
+        # ``scrapy list`` on every schedule/listspiders request.
+        self.cache_spider_list = config.getboolean("spider_list_cache", False)
         self.prefix_header = config.get("prefix_header", "x-forwarded-prefix")
         self.local_items = local_items(self.items_dir, urlsplit(self.items_dir))
         self.node_name = config.get("node_name", socket.gethostname())
